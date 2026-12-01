@@ -96,7 +96,7 @@ bloodStatus
 
 
 
-```{r-2}
+```{r task2}
 hogwarts_faculty <- hogwarts |>
   summarise(
     .by = c(house, bloodStatus),
@@ -110,7 +110,7 @@ hogwarts_faculty |>
     position = "fill",
     width = 0.6,
     color = "black",
-    linewidth = 2
+    linewidth = 1
   ) +
   scale_fill_manual(
     values = c(
@@ -124,10 +124,18 @@ hogwarts_faculty |>
       "pure-blood" = "Чистокровный"
     )
   ) +
+  scale_x_discrete(
+    labels = c(
+      "Gryffindor" = "Гриффиндор",
+      "Hufflepuff" = "Пуффендуй",
+      "Ravenclaw" = "Когтевран",
+      "Slytherin" = "Слизерин"
+    )
+  ) +
   labs(
-    title = "Число студентов по факультетам",
+    title = "Соотношение студентов по факультетам",
     x = "Факультет",
-    y = "Число студентов",
+    y = "Доля студентов",
     fill = "Родословная"
   ) +
   theme_minimal(base_size = 18) +
@@ -173,6 +181,15 @@ hogwarts_week3 <- hogwarts |>
     colour = "black"
   ) +
   scale_fill_manual(values = house_colours, guide = "none") +
+  scale_y_discrete(
+    limits = c("Slytherin", "Ravenclaw", "Hufflepuff", "Gryffindor"),
+    labels = c(
+      "Gryffindor" = "Гриффиндор",
+      "Hufflepuff" = "Пуффендуй",
+      "Ravenclaw" = "Когтевран",
+      "Slytherin" = "Слизерин"
+    )
+  ) +
   labs(
     title = "Оценки на неделе 3",
     x = "Баллы",
@@ -186,7 +203,7 @@ hogwarts_week3
 
 **Интерпретация:**
 При помощи инструмента geom_violin был отображен характер распределения оценок, при помощи geom_jitter - отражены индивидуальные отметки студентов (сырые данные). Было посчитано медианное значение успеваемости студентов. 
-При оценке успеваемости на неделе 3 было выявлено, что все факультеты имеют медианный балл около 0, характер распределения оценок был схожим для всех факультетов (большинство студентов получили от -10 до 10 баллов, но также есть выбросы в положительную и отрицательную стороны). У факультетов Ravenclaw и Gryffindor результаты были более хорошие, так как часть учеников получила высокие баллы (больше 10),  медианный балл Slytherin - самый низкий. 
+При оценке успеваемости на неделе 3 было выявлено, что все факультеты имеют медианный балл около 0. Форма распределения оценок была схожей для всех факультетов (большинство студентов получили от -10 до 10 баллов, но также есть выбросы как в положительную, так и отрицательную сторону). Несмотря на близкие медианные значения, результаты факультетов Ravenclaw и Gryffindor можно счиатать более успешными, среди студентов этих факультетов большее число учеников получило высокие баллы (больше 10). 
 
 # Задание 4
 
@@ -274,13 +291,14 @@ exams <- hogwarts |>
 
 
 ggplot(exams, aes(x = result, y = exam_grade)) +
-  geom_point(aes(colour = house), alpha = 0.3, size = 2) +
+  geom_point(aes(colour = house), alpha = 0.2, size = 1) +
   geom_smooth(
     method = "lm",
     formula = y ~ x,
     se = FALSE,
     linetype = "dashed",
-    linewidth = 2
+    color = "black",
+    linewidth = 1
   ) +
   facet_wrap(
     vars(exam),
@@ -293,7 +311,15 @@ ggplot(exams, aes(x = result, y = exam_grade)) +
       )
     )
   ) +
-  scale_colour_manual(values = house_colours) +
+  scale_colour_manual(
+    values = house_colours,
+    labels = c(
+      "Gryffindor" = "Гриффиндор",
+      "Hufflepuff" = "Пуффендуй",
+      "Ravenclaw" = "Когтевран",
+      "Slytherin" = "Слизерин"
+    )
+  ) +
   labs(
     title = "Не все экзамены одинаково показательны",
     x = "Баллы за год",
@@ -324,6 +350,9 @@ ggplot(exams, aes(x = result, y = exam_grade)) +
 Объедините графики так, чтобы итоговый график имел два столбца и две строки. Два графика должны стоять в верхней строке и занимать равную площадь. Третий график должен занимать нижнюю строку целиком. Проинтерпретируйте график.
 
 ```{r task-6}
+#| fig-width: 10
+#| fig-height: 9
+
 div_def_exams <- hogwarts |>
   select(
     id,
@@ -381,12 +410,18 @@ div_def2 <- div_def_exams |>
     y = "Баллы за экзамен",
     fill = "Экзамен"
   ) +
-  theme_minimal(base_size = 14)
+  theme_minimal(base_size = 14) +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    panel.grid.minor = element_blank()
+  )
 
-
+#| fig-width: 5
+#| fig-height: 5
 div_def3 <- div_def_exams |>
   ggplot(aes(x = exam, y = exam_grade, colour = exam)) +
-  geom_jitter(width = 0.4, alpha = 0.5, size = 1.5) +
+  geom_jitter(width = 0.14, alpha = 0.5, size = 1.5) +
   labs(
     title = "Результаты сдачи экзамена",
     x = NULL,
@@ -478,8 +513,7 @@ cha_run3
 
 **Проблема и способы её решения:** …
 Проблемы: 
-1. "пределы оси y задайте от 200 до 500" - это некорректное условие, так как число баллов за экзамен лежит в диапазоне от 0 до 100 баллов, включительно. Это условие не нужно выполнять - если мы хотим получить что-то адекватное.
-2. наложение точек на графике. В geom_point в области от 40 до 60 по оси х образуется плотное облако из точек. 
+Наложение точек на графике. В geom_point в области от 40 до 60 по оси х образуется плотное облако из точек. 
 
 Предложение 1. увеличить прозрачность точек (alpha = 0.1) и уменьшить их размер (size =1) - так чтобы точки меньше заслоняли друг друга.
 
@@ -516,10 +550,10 @@ first_30 <- weeks_long |>
 
 library(gghighlight)
 ggplot(first_30, aes(x = week, y = points, group = id, colour = house)) +
-  geom_line(linewidth = 1) +
+  geom_line(linewidth = 0.9) +
   gghighlight(
     house == "Ravenclaw",
-    unhighlighted_params = list(colour = "grey82", linewidth = 0.2),
+    unhighlighted_params = list(colour = "grey82", linewidth = 0.3),
     label_key = bloodStatus,
     use_group_by = FALSE,
     max_highlight = Inf,
@@ -527,7 +561,8 @@ ggplot(first_30, aes(x = week, y = points, group = id, colour = house)) +
   ) +
   scale_colour_manual(values = house_colours) +
   labs(
-    title = "Лучшие студенты Ravenclaw",
+    title = "Динамика лучших студенты Когтеврана",
+    subtitle = "Студенты других факультетов показаны серым",
     x = "Неделя обучения",
     y = "Баллы"
   ) +
@@ -536,7 +571,7 @@ ggplot(first_30, aes(x = week, y = points, group = id, colour = house)) +
 
 **Интерпретация:** 
 Для построения графика была использована таблица first_30. Для этих студентов были построены "лайнплоты", выделенные синим цветом линии пренадлежат студентам из Ravenclaw. На лейблах было отражено происхождение этих студентов.
-Среди 30 лучших студентов, 8 были из Ravenclaw, 4 из них - полукровки, 3 - чистокровные, 1 - дитя магглов. Значения на графиках колебались в пределах от -25 баллов до 25 баллов, выбросов для Ravenclaw не наблюдалось.
+Среди 30 лучших студентов, 8 были из Ravenclaw, 4 из них - полукровки, 3 - чистокровные, 1 - дитя магглов. Для факультета Когтевран значения на графиках колебались в пределах от -25 баллов до 25 баллов, выбросов для не наблюдалось.
 
 # Задание 9
 
